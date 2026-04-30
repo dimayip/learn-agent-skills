@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Skills 学习工坊 - 55 个核心知识点</title>
+
+  <!-- SEO 基础 -->
+  <meta name="description" content="基于 agentskills.io 官方文档整理的中文学习网站，55+ 个知识点覆盖 SKILL.md 结构、YAML 前置字段、三层渐进式披露、触发机制、输出评估、脚本集成与客户端接入的全景知识。">
+  <meta name="keywords" content="Agent Skills,SKILL.md,Progressive Disclosure,YAML Frontmatter,Claude Skills,Anthropic,OpenAI Codex,Cursor,.agents/skills,Skill Evals">
+  <meta name="author" content="CodeBuddy">
+  <meta name="language" content="zh-CN">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://learn-agent-skills.vercel.app/">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Agent Skills 学习工坊 - 55 个核心知识点">
+  <meta property="og:description" content="结构化文件夹 · 渐进式披露 · 开放跨平台标准 —— 系统学习 agentskills.io 官方规范，55+ 个知识点一站掌握。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://learn-agent-skills.vercel.app/">
+  <meta property="og:image" content="https://learn-agent-skills.vercel.app/icon-512.png">
+  <meta property="og:site_name" content="Agent Skills 学习工坊">
+  <meta property="og:locale" content="zh_CN">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Agent Skills 学习工坊">
+  <meta name="twitter:description" content="55+ 个知识点，从 SKILL.md 到渐进式披露、从触发优化到输出评估">
+  <meta name="twitter:image" content="https://learn-agent-skills.vercel.app/icon-512.png">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7C3AED">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Agent Skills">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- 样式 -->
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="nav" role="navigation" aria-label="主导航">
+    <div class="nav-container">
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon">🎛️</span>
+        Agent Skills 工坊
+      </a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero 区域 -->
+  <main>
+    <section class="hero" aria-label="首页介绍">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span>✨</span>
+          <span>55+ 个 Agent Skills 核心知识点</span>
+        </div>
+
+        <h1 class="hero-title">
+          吃透 Agent Skills<br>
+          <span class="highlight">这一个开放标准</span><br>
+          从 SKILL.md 到渐进式披露
+        </h1>
+
+        <p class="hero-subtitle">
+          基于 agentskills.io 官方规范整理的中文学习工坊 —— 一步步搞懂结构化文件夹、YAML 前置字段、三层渐进披露、触发优化、输出评估和客户端接入
+        </p>
+
+        <!-- 动画演示 -->
+        <div class="demo-container" aria-live="polite" aria-label="概念演示">
+          <div class="demo-label">当前概念</div>
+          <div class="demo-word" id="demoWord">Agent Skill（智能体技能）</div>
+          <div class="demo-meaning" id="demoMeaning">给 LLM 的一组有组织的提示词和指令，用来完成特定任务</div>
+          <span class="demo-origin" id="demoOrigin">基础概念</span>
+        </div>
+
+        <div class="hero-cta">
+          <a href="learn.html" class="btn btn-primary btn-large">开始第一个概念 →</a>
+          <a href="flashcard.html" class="btn btn-secondary btn-large">闪卡复习</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 统计区域 -->
+    <section class="section" aria-label="学习统计">
+      <div class="container-wide">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-value">55+</div>
+            <div class="stat-label">核心知识点</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">11</div>
+            <div class="stat-label">关键主题</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">30分钟</div>
+            <div class="stat-label">核心框架速览</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 功能入口 -->
+    <section class="section" aria-label="学习功能">
+      <div class="container-wide">
+        <div class="section-header text-center">
+          <h2>选择你的学习方式</h2>
+          <p>多种学习模式，适合不同场景和习惯</p>
+        </div>
+
+        <div class="features-grid">
+          <a href="learn.html" class="feature-card" aria-label="渐进学习">
+            <div class="feature-icon">📖</div>
+            <div class="feature-title">渐进学习</div>
+            <div class="feature-desc">系统地逐一学习每个概念，深入理解原理与应用场景</div>
+          </a>
+
+          <a href="flashcard.html" class="feature-card" aria-label="闪卡复习">
+            <div class="feature-icon">🃏</div>
+            <div class="feature-title">闪卡复习</div>
+            <div class="feature-desc">快速翻阅核心概念，用卡片翻转的方式强化记忆</div>
+          </a>
+
+          <a href="roots.html" class="feature-card" aria-label="概念索引">
+            <div class="feature-icon">🔍</div>
+            <div class="feature-title">概念索引</div>
+            <div class="feature-desc">按主题浏览或搜索所有概念，快速定位关键知识</div>
+          </a>
+
+          <a href="progress.html" class="feature-card" aria-label="学习进度">
+            <div class="feature-icon">📊</div>
+            <div class="feature-title">学习进度</div>
+            <div class="feature-desc">追踪学习情况，查看已掌握的概念和个性化建议</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 知识分类 -->
+    <section class="section" style="background: var(--color-bg-secondary);" aria-label="知识分类">
+      <div class="container-wide">
+        <div class="section-header text-center">
+          <h2>九大核心主题</h2>
+          <p>从标准规范到客户端实现，完整覆盖 agentskills.io 官方文档</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="card">
+            <div class="feature-icon">🎯</div>
+            <div class="feature-title">基础概念</div>
+            <div class="feature-desc">Agent Skill 是什么、为什么需要、SKILL.md 文件结构与 agentskills.io 开放标准</div>
+          </div>
+
+          <div class="card">
+            <div class="feature-icon">📐</div>
+            <div class="feature-title">规范与 YAML 前置字段</div>
+            <div class="feature-desc">name / description / license / compatibility / metadata / allowed-tools 六大字段</div>
+          </div>
+
+          <div class="card">
+            <div class="feature-icon">🪜</div>
+            <div class="feature-title">三层渐进式披露</div>
+            <div class="feature-desc">Discovery → Activation → Execution 的 token 经济学，500 行/5000 token 建议上限</div>
+          </div>
+
+          <div class="card">
+            <div class="feature-icon">🚀</div>
+            <div class="feature-title">Quickstart 实战</div>
+            <div class="feature-desc">.agents/skills/ 约定路径、roll-dice 入门示例、VS Code / Claude Code 验证</div>
+          </div>
+
+          <div class="card">
+            <div class="feature-icon">🧠</div>
+            <div class="feature-title">最佳实践</div>
+            <div class="feature-desc">从真实任务提炼、Gotchas 段落、模板与校验循环、Plan-Validate-Execute 模式</div>
+          </div>
+
+          <div class="card">
+            <div class="feature-icon">🔍</div>
+            <div class="feature-title">优化 description</div>
+            <div class="feature-desc">Trigger eval 查询、近似陷阱、Train/Validation 切分、避免过拟合的优化循环</div>
+          </div>
+
+          <div class="card">
+            <div class="feature-icon">📊</div>
+            <div class="feature-title">评估输出质量</div>
+            <div class="feature-desc">with_skill vs without_skill、断言、LLM 评审、benchmark.json 与 delta 指标</div>
+          </div>
+
+          <div class="card">
+            <div class="feature-icon">🛠️</div>
+            <div class="feature-title">脚本集成</div>
+            <div class="feature-desc">uvx / npx 一键命令、PEP 723 内联依赖、非交互式、结构化输出设计</div>
+          </div>
+
+          <div class="card">
+            <div class="feature-icon">🔌</div>
+            <div class="feature-title">客户端实现</div>
+            <div class="feature-desc">Discovery 扫描策略、目录优先级、file-read vs 专用工具激活、Context 保护</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+      <div class="container">
+        <div class="footer-tagline">结构化文件夹 · 渐进式披露 · 开放跨平台标准</div>
+        <p class="footer-description">
+          基于 agentskills.io 官方文档整理的中文学习工坊。55+ 个知识点覆盖 Overview / Specification / Quickstart / Best Practices / Optimizing Descriptions / Evaluating Skills / Using Scripts / Client Implementation 全部主题。
+        </p>
+        <div class="footer-links">
+          <a href="learn.html" class="footer-link">开始学习</a>
+          <a href="flashcard.html" class="footer-link">闪卡</a>
+          <a href="roots.html" class="footer-link">索引</a>
+          <a href="progress.html" class="footer-link">进度</a>
+          <a href="https://agentskills.io/home" class="footer-link" target="_blank" rel="noopener">官方文档</a>
+          <a href="https://github.com/agentskills/agentskills" class="footer-link" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 数据脚本 -->
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+
+  <script>
+    // 首页动画演示
+    (function() {
+      const CONFIG = {
+        ANIMATION_INTERVAL: 3500,
+        DEMO_COUNT: 5
+      };
+
+      if (typeof WordRoots === 'undefined' || !Array.isArray(WordRoots) || WordRoots.length === 0) {
+        console.warn('WordRoots not loaded');
+        return;
+      }
+
+      const demoItems = WordRoots.slice(0, CONFIG.DEMO_COUNT).map(function(root) {
+        return {
+          word: root.root,
+          meaning: root.meaning,
+          origin: root.origin
+        };
+      });
+
+      let currentIndex = 0;
+      let isAnimating = false;
+
+      function updateDemo() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        const wordEl = document.getElementById('demoWord');
+        const meaningEl = document.getElementById('demoMeaning');
+        const originEl = document.getElementById('demoOrigin');
+
+        if (!wordEl || !meaningEl || !originEl) {
+          isAnimating = false;
+          return;
+        }
+
+        wordEl.style.opacity = '0';
+        meaningEl.style.opacity = '0';
+        originEl.style.opacity = '0';
+
+        setTimeout(function() {
+          currentIndex = (currentIndex + 1) % demoItems.length;
+          const item = demoItems[currentIndex];
+
+          wordEl.textContent = item.word;
+          meaningEl.textContent = item.meaning;
+          originEl.textContent = item.origin;
+
+          wordEl.style.transition = 'opacity 0.4s ease';
+          meaningEl.style.transition = 'opacity 0.4s ease';
+          originEl.style.transition = 'opacity 0.4s ease';
+          wordEl.style.opacity = '1';
+          meaningEl.style.opacity = '1';
+          originEl.style.opacity = '1';
+
+          isAnimating = false;
+        }, 300);
+      }
+
+      setInterval(updateDemo, CONFIG.ANIMATION_INTERVAL);
+    })();
+
+    // 注册 Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js')
+          .then(function(registration) {
+            console.log('SW registered:', registration.scope);
+          })
+          .catch(function(error) {
+            console.error('SW registration failed:', error);
+          });
+      });
+    }
+  </script>
+</body>
+</html>

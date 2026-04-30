@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闪卡 - Agent Skills 学习工坊</title>
+  <meta name="description" content="用闪卡方式快速复习55 个核心知识点，支持键盘快捷键操作。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://learn-agent-skills.vercel.app/flashcard.html">
+  <meta property="og:title" content="闪卡 - Agent Skills 学习工坊">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7C3AED">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agent Evals">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav" role="navigation" aria-label="主导航">
+    <div class="nav-container">
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon">🧪</span>
+        Agent Skills 学堂
+      </a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link active">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="page-header">
+        <h1>闪卡复习</h1>
+        <p>点击卡片翻转，快速强化记忆</p>
+      </div>
+
+      <!-- 进度条 -->
+      <div class="progress-bar" role="progressbar" aria-label="闪卡进度">
+        <div class="fill" id="progressBar" style="width: 3.125%"></div>
+      </div>
+
+      <!-- 闪卡 -->
+      <div class="flashcard-container" id="flashcardContainer" onclick="flipCard()" role="button" tabindex="0" aria-label="点击翻转卡片">
+        <div class="flashcard" id="flashcard">
+          <!-- 正面 -->
+          <div class="flashcard-front">
+            <div class="flashcard-root" id="frontRoot">-</div>
+            <div class="flashcard-meaning" id="frontMeaning">-</div>
+            <span class="flashcard-origin" id="frontOrigin">-</span>
+            <div class="flashcard-hint">点击翻转查看详情</div>
+          </div>
+
+          <!-- 背面 -->
+          <div class="flashcard-back">
+            <div class="flashcard-root" id="backRoot" style="font-size:1.5rem; margin-bottom: 12px;">-</div>
+            <div class="flashcard-description" id="backDescription">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 掌握状态 -->
+      <div class="text-center mt-lg">
+        <button class="mastered-toggle" id="masteredToggle" onclick="toggleMastered()" aria-label="标记为已掌握">
+          <input type="checkbox" id="masteredCheckbox" aria-hidden="true">
+          <span id="masteredLabel">标记已掌握</span>
+        </button>
+      </div>
+
+      <!-- 导航控制 -->
+      <div class="nav-controls">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevCard()" aria-label="上一张">
+          ← 上一张
+        </button>
+        <span class="progress-indicator" id="progressText">1 / 55</span>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextCard()" aria-label="下一张">
+          下一张 →
+        </button>
+      </div>
+
+      <!-- 键盘快捷键提示 -->
+      <div class="keyboard-hints">
+        <div class="keyboard-hint">
+          <span class="key">←</span>
+          <span>上一张</span>
+        </div>
+        <div class="keyboard-hint">
+          <span class="key">→</span>
+          <span>下一张</span>
+        </div>
+        <div class="keyboard-hint">
+          <span class="key">空格</span>
+          <span>翻转</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    var currentIndex = 0;
+    var isFlipped = false;
+
+    // 加载卡片
+    function loadCard(index) {
+      var safeIndex = ((index % WordRoots.length) + WordRoots.length) % WordRoots.length;
+      currentIndex = safeIndex;
+      var root = WordRoots[safeIndex];
+
+      // 重置翻转状态
+      isFlipped = false;
+      var card = document.getElementById('flashcard');
+      if (card) card.classList.remove('flipped');
+
+      // 更新正面
+      var frontRoot = document.getElementById('frontRoot');
+      var frontMeaning = document.getElementById('frontMeaning');
+      var frontOrigin = document.getElementById('frontOrigin');
+      if (frontRoot) frontRoot.textContent = root.root;
+      if (frontMeaning) frontMeaning.textContent = root.meaning;
+      if (frontOrigin) frontOrigin.textContent = root.origin;
+
+      // 更新背面
+      var backRoot = document.getElementById('backRoot');
+      var backDesc = document.getElementById('backDescription');
+      if (backRoot) backRoot.textContent = root.root;
+      if (backDesc) backDesc.textContent = root.description;
+
+      // 更新掌握状态
+      var mastered = isMastered(root.id);
+      var checkbox = document.getElementById('masteredCheckbox');
+      var toggle = document.getElementById('masteredToggle');
+      var label = document.getElementById('masteredLabel');
+      if (checkbox) checkbox.checked = mastered;
+      if (toggle) toggle.className = 'mastered-toggle' + (mastered ? ' is-mastered' : '');
+      if (label) label.textContent = mastered ? '已掌握 ✓' : '标记已掌握';
+
+      // 更新进度
+      updateProgressUI(safeIndex);
+
+      // 记录访问
+      markItemVisited(root.id);
+    }
+
+    // 翻转卡片
+    function flipCard() {
+      isFlipped = !isFlipped;
+      var card = document.getElementById('flashcard');
+      if (card) card.classList.toggle('flipped');
+    }
+
+    // 切换掌握状态
+    function toggleMastered() {
+      var root = WordRoots[currentIndex];
+      var mastered = !isMastered(root.id);
+      saveMastered(root.id, mastered);
+
+      var checkbox = document.getElementById('masteredCheckbox');
+      var toggle = document.getElementById('masteredToggle');
+      var label = document.getElementById('masteredLabel');
+      if (checkbox) checkbox.checked = mastered;
+      if (toggle) toggle.className = 'mastered-toggle' + (mastered ? ' is-mastered' : '');
+      if (label) label.textContent = mastered ? '已掌握 ✓' : '标记已掌握';
+
+      showToast(mastered ? '已标记为已掌握 ✓' : '已取消掌握标记');
+    }
+
+    // 更新进度 UI
+    function updateProgressUI(index) {
+      var total = WordRoots.length;
+      var current = index + 1;
+      var percentage = (current / total) * 100;
+
+      var progressBar = document.getElementById('progressBar');
+      var progressText = document.getElementById('progressText');
+      if (progressBar) progressBar.style.width = percentage + '%';
+      if (progressText) progressText.textContent = current + ' / ' + total;
+
+      var prevBtn = document.getElementById('prevBtn');
+      if (prevBtn) prevBtn.disabled = index === 0;
+    }
+
+    // 导航
+    function nextCard() {
+      if (currentIndex < WordRoots.length - 1) {
+        loadCard(currentIndex + 1);
+      } else {
+        showToast('🎉 已到最后一张！');
+      }
+    }
+
+    function prevCard() {
+      if (currentIndex > 0) {
+        loadCard(currentIndex - 1);
+      }
+    }
+
+    // Toast 提示
+    function showToast(message) {
+      var toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(function() { toast.classList.remove('show'); }, 2500);
+    }
+
+    // 键盘控制
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft') prevCard();
+      if (e.key === 'ArrowRight') nextCard();
+      if (e.key === ' ') {
+        e.preventDefault();
+        flipCard();
+      }
+    });
+
+    // 触摸支持
+    var touchStartX = 0;
+    document.addEventListener('touchstart', function(e) {
+      touchStartX = e.touches[0].clientX;
+    });
+    document.addEventListener('touchend', function(e) {
+      var diff = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) nextCard();
+        else prevCard();
+      }
+    });
+
+    // 初始化
+    loadCard(0);
+
+    // 注册 Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js').catch(function(err) {
+          console.error('SW registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

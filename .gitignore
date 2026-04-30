@@ -1,0 +1,7 @@
+.vercel
+.edgeone
+.DS_Store
+node_modules/
+*.log
+preview-online.png
+screenshot-*.png

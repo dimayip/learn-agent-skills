@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习 - Agent Skills 学习工坊</title>
+  <meta name="description" content="系统学习55 个核心知识点，深入理解每个概念的原理和应用场景。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://learn-agent-skills.vercel.app/learn.html">
+  <meta property="og:title" content="学习 - Agent Skills 学习工坊">
+  <meta property="og:description" content="系统学习55 个核心知识点">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7C3AED">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agent Evals">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav" role="navigation" aria-label="主导航">
+    <div class="nav-container">
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon">🧪</span>
+        Agent Skills 学堂
+      </a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link active">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="page-header">
+        <h1>渐进学习</h1>
+        <p>系统掌握每一个概念</p>
+      </div>
+
+      <!-- 进度条 -->
+      <div class="progress-bar" role="progressbar" aria-label="学习进度">
+        <div class="fill" id="progressBar" style="width: 0%"></div>
+      </div>
+
+      <!-- 学习卡片 -->
+      <article class="learn-card" id="learnCard">
+        <div class="learn-header">
+          <div>
+            <h2 class="learn-title" id="rootName">-</h2>
+            <span class="learn-origin" id="rootOrigin">-</span>
+            <span class="mastered-badge" id="masteredBadge" style="display:none;">✓ 已掌握</span>
+          </div>
+          <button class="mastered-toggle" id="masteredToggle" onclick="toggleMastered()" aria-label="标记为已掌握">
+            <input type="checkbox" id="masteredCheckbox" aria-hidden="true">
+            <span id="masteredLabel">标记已掌握</span>
+          </button>
+        </div>
+
+        <p class="learn-meaning" id="rootMeaning">-</p>
+
+        <div class="learn-description" id="rootDescription">-</div>
+
+        <!-- 应用案例 -->
+        <div class="mt-xl">
+          <div class="section-title">应用案例</div>
+          <div class="examples-grid" id="examplesContainer"></div>
+        </div>
+
+        <!-- 测试题 -->
+        <div class="quiz-section" id="quizSection">
+          <div class="section-title">知识测试</div>
+          <p class="quiz-question" id="quizQuestion">-</p>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-result hidden" id="quizResult"></div>
+        </div>
+      </article>
+
+      <!-- 导航控制 -->
+      <div class="nav-controls">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevRoot()" aria-label="上一个">
+          ← 上一个
+        </button>
+        <span class="progress-indicator" id="progressText">1 / 55</span>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextRoot()" aria-label="下一个">
+          下一个 →
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    // 防重复点击锁
+    var quizAnswered = false;
+    var currentIndex = 0;
+
+    // 初始化
+    function init() {
+      var progress = loadProgress();
+      var startIndex = Math.max(0, (progress.currentItem || 1) - 1);
+      loadRoot(startIndex);
+    }
+
+    // 加载知识点
+    function loadRoot(index) {
+      var safeIndex = ((index % WordRoots.length) + WordRoots.length) % WordRoots.length;
+      currentIndex = safeIndex;
+      var root = WordRoots[safeIndex];
+
+      // 更新内容
+      var nameEl = document.getElementById('rootName');
+      var originEl = document.getElementById('rootOrigin');
+      var meaningEl = document.getElementById('rootMeaning');
+      var descEl = document.getElementById('rootDescription');
+
+      if (nameEl) nameEl.textContent = root.root;
+      if (originEl) originEl.textContent = root.origin;
+      if (meaningEl) meaningEl.textContent = root.meaning;
+      if (descEl) descEl.textContent = root.description;
+
+      // 更新掌握状态
+      var mastered = isMastered(root.id);
+      var checkbox = document.getElementById('masteredCheckbox');
+      var badge = document.getElementById('masteredBadge');
+      var toggle = document.getElementById('masteredToggle');
+      var label = document.getElementById('masteredLabel');
+
+      if (checkbox) checkbox.checked = mastered;
+      if (badge) badge.style.display = mastered ? 'inline-block' : 'none';
+      if (toggle) toggle.className = 'mastered-toggle' + (mastered ? ' is-mastered' : '');
+      if (label) label.textContent = mastered ? '已掌握 ✓' : '标记已掌握';
+
+      // 渲染例子
+      renderExamples(root.examples);
+
+      // 渲染测试题
+      renderQuiz(root.quiz, root);
+
+      // 更新进度
+      updateProgressUI(safeIndex);
+
+      // 记录访问
+      markItemVisited(root.id);
+      saveProgress({ currentItem: root.id });
+    }
+
+    // 渲染例子
+    function renderExamples(examples) {
+      var container = document.getElementById('examplesContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (!examples || !Array.isArray(examples)) return;
+
+      examples.forEach(function(ex) {
+        var card = document.createElement('div');
+        card.className = 'example-card';
+
+        var wordDiv = document.createElement('div');
+        wordDiv.className = 'example-word';
+        wordDiv.textContent = ex.word;
+
+        var meaningDiv = document.createElement('div');
+        meaningDiv.className = 'example-meaning';
+        meaningDiv.textContent = ex.meaning;
+
+        var expDiv = document.createElement('div');
+        expDiv.className = 'example-explanation';
+        expDiv.textContent = ex.explanation;
+
+        card.appendChild(wordDiv);
+        card.appendChild(meaningDiv);
+        card.appendChild(expDiv);
+        container.appendChild(card);
+      });
+    }
+
+    // 渲染测试题
+    function renderQuiz(quiz, root) {
+      quizAnswered = false;
+
+      var questionEl = document.getElementById('quizQuestion');
+      var optionsContainer = document.getElementById('quizOptions');
+      var resultEl = document.getElementById('quizResult');
+
+      if (questionEl) questionEl.textContent = quiz.question;
+      if (!optionsContainer) return;
+
+      optionsContainer.innerHTML = '';
+      if (resultEl) {
+        resultEl.className = 'quiz-result hidden';
+        resultEl.textContent = '';
+      }
+
+      quiz.options.forEach(function(option, index) {
+        var button = document.createElement('button');
+        button.className = 'quiz-option';
+        button.textContent = option;
+        button.onclick = function() { checkAnswer(index, quiz, root); };
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    // 检查答案
+    function checkAnswer(selectedIndex, quiz, root) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      var isCorrect = selectedIndex === quiz.correctAnswer;
+      var options = document.querySelectorAll('#quizOptions .quiz-option');
+
+      options.forEach(function(btn, index) {
+        btn.disabled = true;
+        if (index === quiz.correctAnswer) {
+          btn.classList.add('correct');
+        } else if (index === selectedIndex && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      // 记录结果
+      saveQuizResult(root.id, isCorrect, selectedIndex, quiz.correctAnswer);
+
+      setTimeout(function() {
+        var resultEl = document.getElementById('quizResult');
+        if (resultEl) {
+          resultEl.className = 'quiz-result ' + (isCorrect ? 'correct' : 'incorrect');
+          resultEl.textContent = isCorrect
+            ? '✓ 回答正确！'
+            : '✗ 回答错误。正确答案是 ' + String.fromCharCode(65 + quiz.correctAnswer) + '：' + quiz.options[quiz.correctAnswer];
+        }
+
+        // 回答正确自动标记已掌握
+        if (isCorrect && !isMastered(root.id)) {
+          saveMastered(root.id, true);
+          var checkbox = document.getElementById('masteredCheckbox');
+          var badge = document.getElementById('masteredBadge');
+          var toggle = document.getElementById('masteredToggle');
+          var label = document.getElementById('masteredLabel');
+          if (checkbox) checkbox.checked = true;
+          if (badge) badge.style.display = 'inline-block';
+          if (toggle) toggle.className = 'mastered-toggle is-mastered';
+          if (label) label.textContent = '已掌握 ✓';
+          showToast('已自动标记为已掌握 ✓');
+        }
+      }, 300);
+    }
+
+    // 切换掌握状态
+    function toggleMastered() {
+      var root = WordRoots[currentIndex];
+      var mastered = !isMastered(root.id);
+      saveMastered(root.id, mastered);
+
+      var checkbox = document.getElementById('masteredCheckbox');
+      var badge = document.getElementById('masteredBadge');
+      var toggle = document.getElementById('masteredToggle');
+      var label = document.getElementById('masteredLabel');
+
+      if (checkbox) checkbox.checked = mastered;
+      if (badge) badge.style.display = mastered ? 'inline-block' : 'none';
+      if (toggle) toggle.className = 'mastered-toggle' + (mastered ? ' is-mastered' : '');
+      if (label) label.textContent = mastered ? '已掌握 ✓' : '标记已掌握';
+
+      showToast(mastered ? '已标记为已掌握 ✓' : '已取消掌握标记');
+    }
+
+    // 更新进度 UI
+    function updateProgressUI(index) {
+      var total = WordRoots.length;
+      var current = index + 1;
+      var percentage = (current / total) * 100;
+
+      var progressBar = document.getElementById('progressBar');
+      var progressText = document.getElementById('progressText');
+
+      if (progressBar) progressBar.style.width = percentage + '%';
+      if (progressText) progressText.textContent = current + ' / ' + total;
+
+      var prevBtn = document.getElementById('prevBtn');
+      var nextBtn = document.getElementById('nextBtn');
+      if (prevBtn) prevBtn.disabled = index === 0;
+      if (nextBtn) nextBtn.textContent = index === total - 1 ? '完成 ✓' : '下一个 →';
+    }
+
+    // 导航
+    function nextRoot() {
+      if (currentIndex < WordRoots.length - 1) {
+        loadRoot(currentIndex + 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showToast('🎉 恭喜！你已学完所有概念！');
+      }
+    }
+
+    function prevRoot() {
+      if (currentIndex > 0) {
+        loadRoot(currentIndex - 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Toast 提示
+    function showToast(message) {
+      var toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(function() { toast.classList.remove('show'); }, 2500);
+    }
+
+    // 键盘控制
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft') prevRoot();
+      if (e.key === 'ArrowRight') nextRoot();
+    });
+
+    // 初始化
+    init();
+
+    // 注册 Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js').catch(function(err) {
+          console.error('SW registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

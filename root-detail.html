@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>概念详情 - Agent Skills 学习工坊</title>
+  <meta name="description" content="查看概念的详细说明、应用案例和知识测试。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://learn-agent-skills.vercel.app/root-detail.html">
+  <meta property="og:title" content="概念详情 - Agent Skills 学习工坊">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7C3AED">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agent Evals">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav" role="navigation" aria-label="主导航">
+    <div class="nav-container">
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon">🧪</span>
+        Agent Skills 学堂
+      </a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <!-- 返回按钮 -->
+      <div style="padding: var(--space-xl) 0 0;">
+        <a href="roots.html" class="btn btn-ghost btn-sm" aria-label="返回索引">
+          ← 返回索引
+        </a>
+      </div>
+
+      <!-- 详情内容 -->
+      <article id="detailContent" aria-label="概念详情">
+        <!-- 动态加载 -->
+      </article>
+    </div>
+  </main>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    var currentRoot = null;
+    var quizAnswered = false;
+
+    // 从 URL 获取 ID
+    function getIdFromUrl() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        return parseInt(params.get('id'));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // 初始化
+    function init() {
+      var id = getIdFromUrl();
+      if (!id) {
+        console.warn('未找到概念ID，跳转回索引页');
+        window.location.href = 'roots.html';
+        return;
+      }
+
+      var root = WordRoots.find(function(r) { return r.id === id; });
+      if (!root) {
+        console.warn('未找到对应概念，跳转回索引页');
+        window.location.href = 'roots.html';
+        return;
+      }
+
+      currentRoot = root;
+      renderDetail(root);
+      markItemVisited(root.id);
+
+      // 更新页面标题
+      document.title = root.root + ' - Agent Skills 学习工坊';
+    }
+
+    // 渲染详情
+    function renderDetail(root) {
+      var container = document.getElementById('detailContent');
+      if (!container) return;
+
+      var mastered = isMastered(root.id);
+
+      // 构建 HTML 结构（使用 DOM API 避免 XSS）
+      container.innerHTML = '';
+
+      // 页面头部
+      var header = document.createElement('div');
+      header.className = 'page-header';
+      header.style.textAlign = 'left';
+      header.style.paddingBottom = 'var(--space-xl)';
+
+      var titleRow = document.createElement('div');
+      titleRow.style.cssText = 'display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;';
+
+      var titleGroup = document.createElement('div');
+
+      var h1 = document.createElement('h1');
+      h1.style.fontSize = '2.5rem';
+      h1.textContent = root.root;
+
+      var originSpan = document.createElement('span');
+      originSpan.className = 'learn-origin';
+      originSpan.style.marginTop = '8px';
+      originSpan.style.display = 'inline-block';
+      originSpan.textContent = root.origin;
+
+      var masteredBadge = document.createElement('span');
+      masteredBadge.className = 'mastered-badge';
+      masteredBadge.id = 'masteredBadge';
+      masteredBadge.textContent = '✓ 已掌握';
+      masteredBadge.style.display = mastered ? 'inline-block' : 'none';
+      masteredBadge.style.marginLeft = '8px';
+
+      titleGroup.appendChild(h1);
+      titleGroup.appendChild(originSpan);
+      titleGroup.appendChild(masteredBadge);
+
+      var toggleBtn = document.createElement('button');
+      toggleBtn.className = 'mastered-toggle' + (mastered ? ' is-mastered' : '');
+      toggleBtn.id = 'masteredToggle';
+      toggleBtn.setAttribute('aria-label', '标记为已掌握');
+      toggleBtn.onclick = toggleMastered;
+
+      var checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.id = 'masteredCheckbox';
+      checkbox.checked = mastered;
+      checkbox.setAttribute('aria-hidden', 'true');
+
+      var toggleLabel = document.createElement('span');
+      toggleLabel.id = 'masteredLabel';
+      toggleLabel.textContent = mastered ? '已掌握 ✓' : '标记已掌握';
+
+      toggleBtn.appendChild(checkbox);
+      toggleBtn.appendChild(toggleLabel);
+
+      titleRow.appendChild(titleGroup);
+      titleRow.appendChild(toggleBtn);
+      header.appendChild(titleRow);
+
+      // 简短含义
+      var meaningP = document.createElement('p');
+      meaningP.className = 'learn-meaning';
+      meaningP.style.marginTop = '16px';
+      meaningP.textContent = root.meaning;
+      header.appendChild(meaningP);
+
+      container.appendChild(header);
+
+      // 详细说明
+      var descCard = document.createElement('div');
+      descCard.className = 'learn-card';
+
+      var descTitle = document.createElement('div');
+      descTitle.className = 'section-title';
+      descTitle.textContent = '详细说明';
+
+      var descText = document.createElement('p');
+      descText.className = 'learn-description';
+      descText.textContent = root.description;
+
+      descCard.appendChild(descTitle);
+      descCard.appendChild(descText);
+      container.appendChild(descCard);
+
+      // 应用案例
+      var examplesCard = document.createElement('div');
+      examplesCard.className = 'learn-card mt-xl';
+
+      var examplesTitle = document.createElement('div');
+      examplesTitle.className = 'section-title';
+      examplesTitle.textContent = '应用案例';
+
+      var examplesGrid = document.createElement('div');
+      examplesGrid.className = 'examples-grid';
+
+      root.examples.forEach(function(ex) {
+        var card = document.createElement('div');
+        card.className = 'example-card';
+
+        var wordDiv = document.createElement('div');
+        wordDiv.className = 'example-word';
+        wordDiv.textContent = ex.word;
+
+        var meaningDiv = document.createElement('div');
+        meaningDiv.className = 'example-meaning';
+        meaningDiv.textContent = ex.meaning;
+
+        var expDiv = document.createElement('div');
+        expDiv.className = 'example-explanation';
+        expDiv.textContent = ex.explanation;
+
+        card.appendChild(wordDiv);
+        card.appendChild(meaningDiv);
+        card.appendChild(expDiv);
+        examplesGrid.appendChild(card);
+      });
+
+      examplesCard.appendChild(examplesTitle);
+      examplesCard.appendChild(examplesGrid);
+      container.appendChild(examplesCard);
+
+      // 测试题
+      var quizCard = document.createElement('div');
+      quizCard.className = 'quiz-section mt-xl';
+
+      var quizTitle = document.createElement('div');
+      quizTitle.className = 'section-title';
+      quizTitle.textContent = '知识测试';
+
+      var quizQuestion = document.createElement('p');
+      quizQuestion.className = 'quiz-question';
+      quizQuestion.id = 'quizQuestion';
+      quizQuestion.textContent = root.quiz.question;
+
+      var quizOptions = document.createElement('div');
+      quizOptions.className = 'quiz-options';
+      quizOptions.id = 'quizOptions';
+
+      root.quiz.options.forEach(function(option, index) {
+        var btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = option;
+        btn.onclick = function() { checkAnswer(index, root.quiz, root); };
+        quizOptions.appendChild(btn);
+      });
+
+      var quizResult = document.createElement('div');
+      quizResult.className = 'quiz-result hidden';
+      quizResult.id = 'quizResult';
+
+      quizCard.appendChild(quizTitle);
+      quizCard.appendChild(quizQuestion);
+      quizCard.appendChild(quizOptions);
+      quizCard.appendChild(quizResult);
+      container.appendChild(quizCard);
+
+      // 导航按钮
+      var navDiv = document.createElement('div');
+      navDiv.className = 'nav-controls';
+
+      var prevBtn = document.createElement('button');
+      prevBtn.className = 'btn btn-secondary';
+      prevBtn.textContent = '← 上一个';
+      prevBtn.onclick = function() { navigateToAdjacentRoot(-1); };
+      prevBtn.disabled = root.id <= 1;
+
+      var backBtn = document.createElement('a');
+      backBtn.href = 'roots.html';
+      backBtn.className = 'btn btn-ghost';
+      backBtn.textContent = '返回索引';
+
+      var nextBtn = document.createElement('button');
+      nextBtn.className = 'btn btn-primary';
+      nextBtn.textContent = '下一个 →';
+      nextBtn.onclick = function() { navigateToAdjacentRoot(1); };
+      nextBtn.disabled = root.id >= WordRoots.length;
+
+      navDiv.appendChild(prevBtn);
+      navDiv.appendChild(backBtn);
+      navDiv.appendChild(nextBtn);
+      container.appendChild(navDiv);
+    }
+
+    // 检查答案
+    function checkAnswer(selectedIndex, quiz, root) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      var isCorrect = selectedIndex === quiz.correctAnswer;
+      var options = document.querySelectorAll('#quizOptions .quiz-option');
+
+      options.forEach(function(btn, index) {
+        btn.disabled = true;
+        if (index === quiz.correctAnswer) {
+          btn.classList.add('correct');
+        } else if (index === selectedIndex && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      saveQuizResult(root.id, isCorrect, selectedIndex, quiz.correctAnswer);
+
+      setTimeout(function() {
+        var resultEl = document.getElementById('quizResult');
+        if (resultEl) {
+          resultEl.className = 'quiz-result ' + (isCorrect ? 'correct' : 'incorrect');
+          resultEl.textContent = isCorrect
+            ? '✓ 回答正确！'
+            : '✗ 回答错误。正确答案是 ' + String.fromCharCode(65 + quiz.correctAnswer) + '：' + quiz.options[quiz.correctAnswer];
+        }
+
+        if (isCorrect && !isMastered(root.id)) {
+          saveMastered(root.id, true);
+          var badge = document.getElementById('masteredBadge');
+          var toggle = document.getElementById('masteredToggle');
+          var label = document.getElementById('masteredLabel');
+          var checkbox = document.getElementById('masteredCheckbox');
+          if (badge) badge.style.display = 'inline-block';
+          if (toggle) toggle.className = 'mastered-toggle is-mastered';
+          if (label) label.textContent = '已掌握 ✓';
+          if (checkbox) checkbox.checked = true;
+          showToast('已自动标记为已掌握 ✓');
+        }
+      }, 300);
+    }
+
+    // 切换掌握状态
+    function toggleMastered() {
+      if (!currentRoot) return;
+      var mastered = !isMastered(currentRoot.id);
+      saveMastered(currentRoot.id, mastered);
+
+      var badge = document.getElementById('masteredBadge');
+      var toggle = document.getElementById('masteredToggle');
+      var label = document.getElementById('masteredLabel');
+      var checkbox = document.getElementById('masteredCheckbox');
+
+      if (badge) badge.style.display = mastered ? 'inline-block' : 'none';
+      if (toggle) toggle.className = 'mastered-toggle' + (mastered ? ' is-mastered' : '');
+      if (label) label.textContent = mastered ? '已掌握 ✓' : '标记已掌握';
+      if (checkbox) checkbox.checked = mastered;
+
+      showToast(mastered ? '已标记为已掌握 ✓' : '已取消掌握标记');
+    }
+
+    // 导航到相邻概念
+    function navigateToAdjacentRoot(direction) {
+      if (!currentRoot) return;
+      var newId = currentRoot.id + direction;
+      var newRoot = WordRoots.find(function(r) { return r.id === newId; });
+      if (newRoot) {
+        window.location.href = 'root-detail.html?id=' + newId;
+      }
+    }
+
+    // Toast 提示
+    function showToast(message) {
+      var toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(function() { toast.classList.remove('show'); }, 2500);
+    }
+
+    // 初始化
+    init();
+
+    // 注册 Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js').catch(function(err) {
+          console.error('SW registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://learn-agent-skills.vercel.app/sitemap.xml

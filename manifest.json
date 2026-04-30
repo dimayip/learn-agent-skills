@@ -1,0 +1,25 @@
+{
+  "name": "Agent Skills 学习工坊",
+  "short_name": "Agent Skills",
+  "description": "55+ 个知识点系统学习 agentskills.io 开放标准，从 SKILL.md 结构、渐进式披露到触发优化、输出评估、脚本集成与客户端接入",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#7C3AED",
+  "lang": "zh-CN",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

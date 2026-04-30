@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>概念索引 - Agent Skills 学习工坊</title>
+  <meta name="description" content="浏览和搜索所有55 个核心知识点，按分类筛选，快速找到需要的知识。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://learn-agent-skills.vercel.app/roots.html">
+  <meta property="og:title" content="概念索引 - Agent Skills 学习工坊">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7C3AED">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agent Evals">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav" role="navigation" aria-label="主导航">
+    <div class="nav-container">
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon">🧪</span>
+        Agent Skills 学堂
+      </a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link active">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container-wide">
+      <div class="page-header">
+        <h1>概念索引</h1>
+        <p>浏览所有55 个核心知识点，点击查看详情</p>
+      </div>
+
+      <!-- 搜索和筛选 -->
+      <div class="search-bar">
+        <input
+          type="search"
+          class="search-input"
+          id="searchInput"
+          placeholder="搜索概念名称或描述..."
+          oninput="handleSearch(this.value)"
+          aria-label="搜索概念"
+        >
+        <select class="filter-select" id="filterSelect" onchange="handleFilter(this.value)" aria-label="按分类筛选">
+          <option value="all">全部分类</option>
+        </select>
+      </div>
+
+      <!-- 分类标签（由 JS 根据数据动态生成） -->
+      <div class="category-tags" id="categoryTags"></div>
+
+      <!-- 结果统计 -->
+      <p style="color: var(--color-text-secondary); margin-bottom: var(--space-lg); font-size: 0.9375rem;" id="resultCount">
+        共 55 个知识点
+      </p>
+
+      <!-- 知识点网格 -->
+      <div class="roots-grid" id="rootsGrid" role="list" aria-label="概念列表"></div>
+
+      <!-- 空状态 -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-state-icon">🔍</div>
+        <h3>没有找到匹配的概念</h3>
+        <p>试试其他关键词或清除筛选条件</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    var currentFilter = 'all';
+    var currentSearch = '';
+
+    // 渲染知识点列表
+    function renderRoots(roots) {
+      var container = document.getElementById('rootsGrid');
+      var emptyState = document.getElementById('emptyState');
+      var resultCount = document.getElementById('resultCount');
+
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (roots.length === 0) {
+        if (emptyState) emptyState.classList.remove('hidden');
+        if (resultCount) resultCount.textContent = '没有找到匹配的概念';
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+      if (resultCount) resultCount.textContent = '共 ' + roots.length + ' 个概念';
+
+      roots.forEach(function(root) {
+        var card = createRootCard(root, isMastered(root.id));
+        container.appendChild(card);
+      });
+    }
+
+    // 创建卡片（安全方法，避免 XSS）
+    function createRootCard(root, mastered) {
+      var card = document.createElement('div');
+      card.className = 'root-card' + (mastered ? ' mastered' : '');
+      card.setAttribute('role', 'listitem');
+      card.onclick = function() { viewDetail(root.id); };
+
+      var nameDiv = document.createElement('div');
+      nameDiv.className = 'root-name';
+      nameDiv.textContent = root.root;
+
+      var meaningDiv = document.createElement('div');
+      meaningDiv.className = 'root-meaning';
+      meaningDiv.textContent = root.meaning;
+
+      var originDiv = document.createElement('div');
+      originDiv.className = 'root-origin';
+      originDiv.textContent = root.origin;
+
+      card.appendChild(nameDiv);
+      card.appendChild(meaningDiv);
+      card.appendChild(originDiv);
+
+      if (mastered) {
+        var badge = document.createElement('span');
+        badge.className = 'mastered-badge';
+        badge.textContent = '✓ 已掌握';
+        card.appendChild(badge);
+      }
+
+      return card;
+    }
+
+    // 跳转到详情页
+    function viewDetail(id) {
+      window.location.href = 'root-detail.html?id=' + id;
+    }
+
+    // 搜索处理
+    function handleSearch(query) {
+      currentSearch = query.toLowerCase().trim();
+      applyFilters();
+    }
+
+    // 筛选处理
+    function handleFilter(filter) {
+      currentFilter = filter;
+
+      // 更新分类标签状态
+      var tags = document.querySelectorAll('.category-tag');
+      tags.forEach(function(tag) {
+        tag.classList.toggle('active', tag.getAttribute('data-filter') === filter);
+      });
+
+      // 更新下拉框
+      var select = document.getElementById('filterSelect');
+      if (select) select.value = filter;
+
+      applyFilters();
+    }
+
+    // 应用筛选
+    function applyFilters() {
+      var filtered = WordRoots.filter(function(root) {
+        var matchesFilter = currentFilter === 'all' || root.origin === currentFilter;
+        var matchesSearch = !currentSearch ||
+          root.root.toLowerCase().includes(currentSearch) ||
+          root.meaning.toLowerCase().includes(currentSearch) ||
+          root.origin.toLowerCase().includes(currentSearch);
+        return matchesFilter && matchesSearch;
+      });
+      renderRoots(filtered);
+    }
+
+    // 监听掌握状态变化
+    window.addEventListener('masteredChanged', function() {
+      applyFilters();
+    });
+
+    // 动态生成筛选按钮和下拉选项（根据 WordRoots.origin）
+    function buildFilters() {
+      var origins = [];
+      WordRoots.forEach(function(r) {
+        if (origins.indexOf(r.origin) === -1) origins.push(r.origin);
+      });
+
+      // 填充下拉
+      var select = document.getElementById('filterSelect');
+      if (select) {
+        origins.forEach(function(o) {
+          var opt = document.createElement('option');
+          opt.value = o;
+          opt.textContent = o;
+          select.appendChild(opt);
+        });
+      }
+
+      // 填充标签按钮
+      var tagsWrap = document.getElementById('categoryTags');
+      if (tagsWrap) {
+        tagsWrap.innerHTML = '';
+        var allBtn = document.createElement('button');
+        allBtn.className = 'category-tag active';
+        allBtn.setAttribute('data-filter', 'all');
+        allBtn.textContent = '全部 (' + WordRoots.length + ')';
+        allBtn.onclick = function() { handleFilter('all'); };
+        tagsWrap.appendChild(allBtn);
+        origins.forEach(function(o) {
+          var count = WordRoots.filter(function(r) { return r.origin === o; }).length;
+          var btn = document.createElement('button');
+          btn.className = 'category-tag';
+          btn.setAttribute('data-filter', o);
+          btn.textContent = o + ' (' + count + ')';
+          btn.onclick = function() { handleFilter(o); };
+          tagsWrap.appendChild(btn);
+        });
+      }
+    }
+
+    // 初始化
+    buildFilters();
+    renderRoots(WordRoots);
+
+    // 注册 Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js').catch(function(err) {
+          console.error('SW registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
